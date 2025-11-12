@@ -17,12 +17,11 @@ public class Payment {
     }
 
     public final void PM() {
-        // Frame setup
-        JFrame frame = new JFrame("Payment");
-        frame.setSize(400, 350);
-        frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        frame.setLayout(new GridLayout(6, 1, 10, 10));
-        frame.getContentPane().setBackground(Color.BLACK);
+        // Modal dialog setup
+        JDialog dialog = new JDialog((Frame) null, "Payment", true);
+        dialog.setSize(400, 350);
+        dialog.setLayout(new GridLayout(6, 1, 10, 10));
+        dialog.getContentPane().setBackground(Color.BLACK);
 
         // bill display
         int expectedAmount = info.T();
@@ -37,7 +36,7 @@ public class Payment {
         methodLabel.setFont(new java.awt.Font("Courier", java.awt.Font.BOLD, 14));
 
         // dropdown for payment method
-        String[] methods = {"Paypal", "Visa Card", "Credit Card", "Cash"};
+        String[] methods = {"Bkash", "Nogod", "Rocket", "Cash"};
         JComboBox<String> methodBox = new JComboBox<>(methods);
         methodBox.setBackground(Color.BLACK);
         methodBox.setForeground(Color.GREEN);
@@ -68,7 +67,7 @@ public class Payment {
             try {
                 payment = Integer.parseInt(amountField.getText().trim());
             } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(frame,
+                JOptionPane.showMessageDialog(dialog,
                         "❌ Invalid input. Payment must be a number.",
                         "Error",
                         JOptionPane.ERROR_MESSAGE);
@@ -76,13 +75,13 @@ public class Payment {
             }
 
             if (payment == expectedAmount) {
-                JOptionPane.showMessageDialog(frame,
+                JOptionPane.showMessageDialog(dialog,
                         "✅ Payment Completed using " + paymentMethod + "!",
                         "Success",
                         JOptionPane.INFORMATION_MESSAGE);
-                frame.dispose();
+                dialog.dispose();
             } else {
-                JOptionPane.showMessageDialog(frame,
+                JOptionPane.showMessageDialog(dialog,
                         "❌ Invalid payment amount!\nPlease pay the full amount: " + expectedAmount + " TK",
                         "Error",
                         JOptionPane.ERROR_MESSAGE);
@@ -90,13 +89,14 @@ public class Payment {
         });
 
         // add components to frame
-        frame.add(billLabel);
-        frame.add(methodLabel);
-        frame.add(methodBox);
-        frame.add(amountLabel);
-        frame.add(amountField);
-        frame.add(payButton);
+        dialog.add(billLabel);
+        dialog.add(methodLabel);
+        dialog.add(methodBox);
+        dialog.add(amountLabel);
+        dialog.add(amountField);
+        dialog.add(payButton);
 
-        frame.setVisible(true);
+        dialog.setLocationRelativeTo(null);
+        dialog.setVisible(true);
     }
 }

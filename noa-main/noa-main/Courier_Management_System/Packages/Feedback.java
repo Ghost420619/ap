@@ -37,41 +37,41 @@ public class Feedback  {
             return null;
         }
 
-        JFrame frame = new JFrame("Customer Feedback");
-        frame.setSize(400, 250);
-        frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        frame.setLayout(new GridLayout(3, 1, 10, 10));
-        frame.getContentPane().setBackground(Color.BLACK);
+    JDialog dialog = new JDialog((java.awt.Frame) null, "Customer Feedback", true);
+    dialog.setSize(400, 250);
+    dialog.setLayout(new GridLayout(3, 1, 10, 10));
+    dialog.getContentPane().setBackground(Color.BLACK);
 
-        JLabel label = new JLabel("Please give feedback about our Courier System:");
-        label.setHorizontalAlignment(SwingConstants.CENTER);
-        label.setForeground(Color.GREEN);
-        label.setFont(new java.awt.Font("Courier", java.awt.Font.BOLD, 14));
+    JLabel label = new JLabel("Please give feedback about our Courier System:");
+    label.setHorizontalAlignment(SwingConstants.CENTER);
+    label.setForeground(Color.GREEN);
+    label.setFont(new java.awt.Font("Courier", java.awt.Font.BOLD, 14));
 
-        String[] feedbackOptions = {"Excellent", "Very Good", "Good", "Not Bad", "Bad", "Disappointed"};
-        JComboBox<String> feedbackBox = new JComboBox<>(feedbackOptions);
-        feedbackBox.setBackground(Color.BLACK);
-        feedbackBox.setForeground(Color.GREEN);
+    String[] feedbackOptions = {"Excellent", "Very Good", "Good", "Not Bad", "Bad", "Disappointed"};
+    JComboBox<String> feedbackBox = new JComboBox<>(feedbackOptions);
+    feedbackBox.setBackground(Color.BLACK);
+    feedbackBox.setForeground(Color.GREEN);
 
-        JButton submitButton = new JButton("Submit Feedback");
-        submitButton.setBackground(Color.BLACK);
-        submitButton.setForeground(Color.GREEN);
+    JButton submitButton = new JButton("Submit Feedback");
+    submitButton.setBackground(Color.BLACK);
+    submitButton.setForeground(Color.GREEN);
 
-        submitButton.addActionListener(e -> {
-            String feedbackText = (String) feedbackBox.getSelectedItem();
-            saveFeedback(feedbackText);
-            double avg = calculateAverageFeedback();
-            JOptionPane.showMessageDialog(frame, "✅ Thank you for your feedback: " + feedbackText
-                    + "\nCurrent average rating: " + String.format("%.2f", avg));
-            generatePOSPDF(feedbackText, avg);
-            frame.dispose();
-        });
+    submitButton.addActionListener(e -> {
+        String feedbackText = (String) feedbackBox.getSelectedItem();
+        saveFeedback(feedbackText);
+        double avg = calculateAverageFeedback();
+        JOptionPane.showMessageDialog(dialog, "✅ Thank you for your feedback: " + feedbackText
+            + "\nCurrent average rating: " + String.format("%.2f", avg));
+        generatePOSPDF(feedbackText, avg);
+        dialog.dispose();
+    });
 
-        frame.add(label);
-        frame.add(feedbackBox);
-        frame.add(submitButton);
-        frame.setVisible(true);
-        return null;
+    dialog.add(label);
+    dialog.add(feedbackBox);
+    dialog.add(submitButton);
+    dialog.setLocationRelativeTo(null);
+    dialog.setVisible(true);
+    return null;
     }
     // save feed in file
     private void saveFeedback(String feedback) {
@@ -138,7 +138,13 @@ public class Feedback  {
             if (information != null) {
                 document.add(new Paragraph("Destination: " + information.a, normalFont));
                 document.add(new Paragraph("Product    : " + information.productName, normalFont));
-                document.add(new Paragraph("Weight     : " + information.b + " KG", normalFont));
+                // Show quantity for item-based products, weight for others
+                String key = information.productName != null ? information.productName.toLowerCase() : "";
+                if (key.contains("electronic") || key.contains("cosmetic") || key.contains("cosmetics") || key.contains("garment") || key.contains("garments") || key.contains("book") || key.contains("medicine") || key.contains("furniture")) {
+                    document.add(new Paragraph("Amount     : " + information.quantity, normalFont));
+                } else {
+                    document.add(new Paragraph("Weight     : " + information.b + " KG", normalFont));
+                }
                 document.add(new Paragraph("Bill       : " + information.T + " TK", normalFont));
             } else {
                 document.add(new Paragraph("Courier Info: [Unavailable]", normalFont));

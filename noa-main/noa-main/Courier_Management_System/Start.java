@@ -11,68 +11,64 @@ public class Start {
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setLayout(new BorderLayout());
 
-        // buttons
-        JPanel panel = new JPanel();
-        panel.setLayout(new GridLayout(8, 1, 10, 10)); // 8 buttons
-        panel.setBackground(Color.BLACK);
+    // buttons (only Log In and Register kept in main window)
+    JPanel panel = new JPanel();
+    panel.setLayout(new GridLayout(2, 1, 10, 10));
+    panel.setBackground(Color.BLACK);
 
-        //label
-        JLabel welcome = new JLabel("<html><center>-----------------------------------------------------------------------------------------<br>WELCOME TO MR WORLD WIDE COURIER SERVICE<br>-----------------------------------------------------------------------------------------</center></html>");
+    // label
+    JLabel welcome = new JLabel("<html><center>-----------------------------------------------------------------------------------------<br>WELCOME TO MR WORLD WIDE COURIER SERVICE<br>-----------------------------------------------------------------------------------------</center></html>");
         welcome.setHorizontalAlignment(SwingConstants.CENTER);
         welcome.setForeground(Color.GREEN);
         welcome.setFont(new Font("Courier", Font.BOLD, 16));
         welcome.setBorder(BorderFactory.createEmptyBorder(20,0,20,0));
 
-        // Buttons
-        JButton loginBtn = new JButton("1. Log In");
-        JButton registerBtn = new JButton("2. Register Customer");
-        JButton productBtn = new JButton("3. Select Product");
-        JButton courierInfoBtn = new JButton("4. Enter Courier Info");
-        JButton customerDetailsBtn = new JButton("5. Show Customer Details");
-        JButton deliveryBtn = new JButton("6. Delivery Info");
-        JButton paymentBtn = new JButton("7. Payment");
-        JButton feedbackBtn = new JButton("8. Feedback");
-        // store button in array
-        JButton[] buttons = {loginBtn, registerBtn, productBtn, courierInfoBtn, customerDetailsBtn, deliveryBtn, paymentBtn, feedbackBtn};
-
+        // Buttons (only two visible in the main window)
+        JButton loginBtn = new JButton("Log In");
+        JButton registerBtn = new JButton("Register Customer");
+        JButton[] buttons = {loginBtn, registerBtn};
 
         for (JButton btn : buttons) {
             btn.setBackground(Color.BLACK);
             btn.setForeground(Color.GREEN);
             btn.setFocusPainted(false);
             btn.setFont(new Font("Courier", Font.BOLD, 14));
-        }
-
-        // add buttons to panel
-        for (JButton btn : buttons) {
             panel.add(btn);
         }
 
-        // create objects for each class
-        Registration r = new Registration();
-        DetailsCourier x = new DetailsCourier();
-        Delivery d = new Delivery();
-        Information c = new Information();
-        Payment z = new Payment(c);
+    // create objects for each class
+    Registration r = new Registration();
+    // DetailsCourier not used directly anymore; CombinedWorkflow handles product + info
+    Delivery d = new Delivery();
+    Information c = new Information();
+    Payment z = new Payment(c);
+
+    CombinedWorkflow cw = new CombinedWorkflow(c);
 
         // button actions
-        loginBtn.addActionListener(e -> r.LogIn());
-        registerBtn.addActionListener(e -> r.SignUp());
-        productBtn.addActionListener(e -> x.details1());
-        deliveryBtn.addActionListener(e -> d.details2());
-        customerDetailsBtn.addActionListener(e -> r.showCusDetails());
-
-        courierInfoBtn.addActionListener(e -> {
-            // set product name from detailscourier before sending info
-            c.setProductName(x.getSelectedProduct());
-            c.sendInfo();
+        loginBtn.addActionListener(e -> {
+            // open login window (will set data on successful login)
+            boolean ok = r.LogIn();
+            if (ok) {
+                // proceed through the same workflow as registration
+                cw.open();
+                z.PM();
+                d.details2(r, c, z);
+            }
         });
 
-        paymentBtn.addActionListener(e -> z.PM());
+        registerBtn.addActionListener(e -> {
+            // 1) Register (modal dialog)
+            r.SignUp(); // blocks until done
 
-        feedbackBtn.addActionListener(e -> {
-            Feedback dp = new Feedback(r, c, z);
-            dp.FB();
+            // 2) Open combined product+info dialog (single window)
+            cw.open(); // fills data into `c`
+
+            // 3) Payment (modal)
+            z.PM();
+
+            // 4) Delivery info (modal) - includes a Feedback button
+            d.details2(r, c, z);
         });
 
         // add components to frame

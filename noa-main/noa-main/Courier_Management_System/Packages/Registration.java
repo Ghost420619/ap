@@ -34,14 +34,13 @@ public class Registration {
     // sign up
     public void SignUp() {
 
-        // window
-        JFrame frame = new JFrame("Customer Registration");
-        frame.setSize(400, 500);
-        frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+    // modal dialog (blocks until closed)
+    JDialog dialog = new JDialog((Frame) null, "Customer Registration", true);
+    dialog.setSize(400, 500);
 
-        // gridLayout
-        frame.setLayout(new GridLayout(9, 2, 10, 10));
-        frame.getContentPane().setBackground(Color.BLACK); // black background
+    // gridLayout
+    dialog.setLayout(new GridLayout(9, 2, 10, 10));
+    dialog.getContentPane().setBackground(Color.BLACK); // black background
         Font labelFont = new Font("Courier", Font.BOLD, 14);
         Font fieldFont = new Font("Courier", Font.PLAIN, 14);
 
@@ -82,14 +81,14 @@ public class Registration {
         }
 
         // add labels in frame
-        frame.add(labels[0]); frame.add(nameField);
-        frame.add(labels[1]); frame.add(genderField);
-        frame.add(labels[2]); frame.add(addressField);
-        frame.add(labels[3]); frame.add(contactField);
-        frame.add(labels[4]); frame.add(emailField);
-        frame.add(labels[5]); frame.add(passwordField);
-        frame.add(labels[6]); frame.add(confirmField);
-        frame.add(new JLabel()); frame.add(submitButton); // empty label for spacing
+    dialog.add(labels[0]); dialog.add(nameField);
+    dialog.add(labels[1]); dialog.add(genderField);
+    dialog.add(labels[2]); dialog.add(addressField);
+    dialog.add(labels[3]); dialog.add(contactField);
+    dialog.add(labels[4]); dialog.add(emailField);
+    dialog.add(labels[5]); dialog.add(passwordField);
+    dialog.add(labels[6]); dialog.add(confirmField);
+    dialog.add(new JLabel()); dialog.add(submitButton); // empty label for spacing
 
         // button action
         submitButton.addActionListener(e -> {
@@ -97,52 +96,87 @@ public class Registration {
             String tempPass = new String(passwordField.getPassword());
             String retype = new String(confirmField.getPassword());
 
-
+            // basic password checks
             if (tempPass.length() < 8) {
-                JOptionPane.showMessageDialog(frame, "❌ Password must be at least 8 characters long.", "Error", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(dialog, "❌ Password must be at least 8 characters long.", "Error", JOptionPane.ERROR_MESSAGE);
                 return;
             }
 
-            //  passwords check
             if (!tempPass.equals(retype)) {
-                JOptionPane.showMessageDialog(frame, "❌ Passwords do not match.", "Error", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(dialog, "❌ Passwords do not match.", "Error", JOptionPane.ERROR_MESSAGE);
                 return;
             }
 
-            // store input values
-            setName(nameField.getText().trim());
-            setGender(genderField.getText().trim());
-            setAddress(addressField.getText().trim());
-            setContactNo(contactField.getText().trim());
-            setEmail(emailField.getText().trim());
+            // collect and trim input values for validation
+            String name = nameField.getText().trim();
+            String gender = genderField.getText().trim();
+            String address = addressField.getText().trim();
+            String contact = contactField.getText().trim();
+            String email = emailField.getText().trim();
+
+            // name required
+            if (name.isEmpty()) {
+                JOptionPane.showMessageDialog(dialog, "❌ Name is required.", "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            // gender must be male or female (case-insensitive)
+            if (!(gender.equalsIgnoreCase("male") || gender.equalsIgnoreCase("female"))) {
+                JOptionPane.showMessageDialog(dialog, "❌ Gender must be either 'Male' or 'Female'.", "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            // contact must be digits only and non-empty
+            if (contact.isEmpty() || !contact.matches("\\d+")) {
+                JOptionPane.showMessageDialog(dialog, "❌ Contact number must contain digits only.", "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            // basic email format validation
+            String emailRegex = "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,6}$";
+            if (email.isEmpty() || !email.matches(emailRegex)) {
+                JOptionPane.showMessageDialog(dialog, "❌ Please enter a valid email address.", "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            // all validations passed -> store input values
+            setName(name);
+            setGender(gender);
+            setAddress(address);
+            setContactNo(contact);
+            setEmail(email);
             setPassword(tempPass);
 
             // save user to file
             saveUser();
 
-            JOptionPane.showMessageDialog(frame,
+            JOptionPane.showMessageDialog(dialog,
                     "🎉 Registration completed successfully!",
                     "Success",
                     JOptionPane.INFORMATION_MESSAGE);
 
-            // close registration window
-            frame.dispose();
+            // close registration dialog
+            dialog.dispose();
         });
 
-        // make the frame visible
-        frame.setVisible(true);
+        // make the dialog visible (this call blocks until dialog is closed)
+        dialog.setLocationRelativeTo(null);
+        dialog.setVisible(true);
     }
 
     // ===============================================================
     // ✅ LOGIN METHOD — Opens GUI to log in an existing customer
     // ===============================================================
-    public void LogIn() {
-        // Create login window
-        JFrame frame = new JFrame("Customer Log In");
-        frame.setSize(300, 200);
-        frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        frame.setLayout(new GridLayout(3, 2, 10, 10));
-        frame.getContentPane().setBackground(Color.BLACK);
+    /**
+     * Shows a modal login dialog. Returns true if login succeeds (and this
+     * object is populated via checkUser), false otherwise.
+     */
+    public boolean LogIn() {
+        // Use a modal dialog so the caller can wait for the result
+        JDialog dialog = new JDialog((Frame) null, "Customer Log In", true);
+        dialog.setSize(320, 220);
+        dialog.setLayout(new GridLayout(3, 2, 10, 10));
+        dialog.getContentPane().setBackground(Color.BLACK);
 
         // Fonts
         Font labelFont = new Font("Courier", Font.BOLD, 14);
@@ -175,10 +209,12 @@ public class Registration {
         loginBtn.setFont(labelFont);
         loginBtn.setFocusPainted(false);
 
-        // Add all components to the frame
-        frame.add(nameLabel); frame.add(nameField);
-        frame.add(passLabel); frame.add(passwordField);
-        frame.add(new JLabel()); frame.add(loginBtn);
+        // Add all components to the dialog
+        dialog.add(nameLabel); dialog.add(nameField);
+        dialog.add(passLabel); dialog.add(passwordField);
+        dialog.add(new JLabel()); dialog.add(loginBtn);
+
+        final boolean[] success = {false};
 
         // Handle login button click
         loginBtn.addActionListener(e -> {
@@ -187,15 +223,19 @@ public class Registration {
 
             // Validate credentials by checking the user file
             if (checkUser(uname, pass)) {
-                JOptionPane.showMessageDialog(frame, "✅ Login Successful!");
-                frame.dispose(); // close login window
+                JOptionPane.showMessageDialog(dialog, "✅ Login Successful!");
+                success[0] = true;
+                dialog.dispose(); // close login dialog
             } else {
-                JOptionPane.showMessageDialog(frame, "❌ Invalid Name or Password!", "Error", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(dialog, "❌ Invalid Name or Password!", "Error", JOptionPane.ERROR_MESSAGE);
             }
         });
 
-        // Show the frame
-        frame.setVisible(true);
+        // Show the dialog (blocks until closed)
+        dialog.setLocationRelativeTo(null);
+        dialog.setVisible(true);
+
+        return success[0];
     }
 
     // ===============================================================
